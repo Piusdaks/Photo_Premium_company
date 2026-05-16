@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VAULTX — Premium Content Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ===================== RESET & BASE ===================== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0a;
+  --surface:#111111;
+  --surface2:#1a1a1a;
+  --border:#222222;
+  --accent:#e8ff47;
+  --accent2:#ff4747;
+  --text:#f0f0f0;
+  --muted:#666;
+  --muted2:#444;
+  --radius:6px;
+  --font-display:'Bebas Neue',sans-serif;
+  --font-body:'DM Sans',sans-serif;
+  --font-mono:'DM Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  font-size:15px;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:var(--font-body);border:none;outline:none}
+input,select,textarea{font-family:var(--font-body);outline:none;border:none}
+
+/* ===================== PAGES ===================== */
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+
+/* ===================== NOISE OVERLAY ===================== */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999;opacity:.4;
+}
+
+/* ===================== NAV ===================== */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;height:64px;
+  background:rgba(10,10,10,.9);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+}
+.nav-logo{
+  font-family:var(--font-display);
+  font-size:28px;letter-spacing:2px;
+  color:var(--accent);
+}
+.nav-logo span{color:var(--text)}
+.nav-links{display:flex;gap:32px;align-items:center}
+.nav-links a{
+  font-size:13px;font-weight:500;letter-spacing:.5px;
+  color:var(--muted);transition:color .2s;text-transform:uppercase;
+}
+.nav-links a:hover,.nav-links a.active-link{color:var(--text)}
+.nav-auth{display:flex;gap:12px;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 22px;border-radius:var(--radius);
+  font-size:13px;font-weight:600;letter-spacing:.5px;
+  transition:all .2s;text-transform:uppercase;
+}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--text);color:var(--text)}
+.btn-primary{background:var(--accent);color:#000}
+.btn-primary:hover{background:#d4eb30;transform:translateY(-1px)}
+.btn-danger{background:var(--accent2);color:#fff}
+.btn-danger:hover{background:#cc3333}
+.btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn-outline:hover{background:var(--accent);color:#000}
+.btn-dark{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-dark:hover{border-color:var(--accent);color:var(--accent)}
+.btn-lg{padding:14px 32px;font-size:14px}
+.btn-sm{padding:7px 16px;font-size:12px}
+.btn-full{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* ===================== BADGES & TAGS ===================== */
+.badge{
+  display:inline-block;padding:3px 10px;border-radius:2px;
+  font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+  font-family:var(--font-mono);
+}
+.badge-basic{background:#1a2a1a;color:#6fdd6f;border:1px solid #2a4a2a}
+.badge-advanced{background:#1a1a2a;color:#6f8fff;border:1px solid #2a2a4a}
+.badge-premium{background:#2a1a1a;color:#ffb347;border:1px solid #4a2a1a}
+.badge-locked{background:#1a1a1a;color:var(--muted);border:1px solid var(--border)}
+.badge-unlocked{background:#1a2a1a;color:#6fdd6f;border:1px solid #2a4a2a}
+
+/* ===================== FORMS ===================== */
+.form-group{margin-bottom:20px}
+.form-label{
+  display:block;font-size:11px;font-weight:600;
+  letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:8px;
+  font-family:var(--font-mono);
+}
+.form-input{
+  width:100%;padding:12px 16px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  color:var(--text);font-size:14px;
+  transition:border-color .2s;
+}
+.form-input:focus{border-color:var(--accent)}
+.form-input::placeholder{color:var(--muted2)}
+select.form-input option{background:var(--surface2)}
+.form-error{font-size:12px;color:var(--accent2);margin-top:6px}
+.form-hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ===================== CARDS ===================== */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+.card-hover{transition:border-color .2s,transform .2s}
+.card-hover:hover{border-color:var(--accent);transform:translateY(-2px)}
+
+/* ===================== DIVIDER ===================== */
+.divider{height:1px;background:var(--border);margin:24px 0}
+.divider-text{
+  display:flex;align-items:center;gap:16px;
+  color:var(--muted);font-size:12px;margin:24px 0;
+}
+.divider-text::before,.divider-text::after{
+  content:'';flex:1;height:1px;background:var(--border);
+}
+
+/* ===================== TOASTS ===================== */
+#toast-container{
+  position:fixed;bottom:24px;right:24px;z-index:9998;
+  display:flex;flex-direction:column;gap:8px;
+}
+.toast{
+  padding:12px 20px;border-radius:var(--radius);
+  font-size:13px;font-weight:500;
+  animation:slideInRight .3s ease;
+  max-width:320px;
+}
+.toast-success{background:#1a2a1a;color:#6fdd6f;border:1px solid #2a4a2a}
+.toast-error{background:#2a1a1a;color:#ff8080;border:1px solid #4a2a2a}
+.toast-info{background:#1a1a2a;color:#8090ff;border:1px solid #2a2a4a}
+@keyframes slideInRight{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* ===================== MODAL ===================== */
+.modal-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.8);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  width:90%;max-width:480px;
+  max-height:90vh;overflow-y:auto;
+  animation:modalIn .25s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:24px 28px 0;
+}
+.modal-title{font-family:var(--font-display);font-size:26px;letter-spacing:1px}
+.modal-close{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--muted);font-size:18px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;
+}
+.modal-close:hover{border-color:var(--text);color:var(--text)}
+.modal-body{padding:24px 28px 28px}
+
+/* =================== LOADING =================== */
+.spinner{
+  width:20px;height:20px;border-radius:50%;
+  border:2px solid transparent;
+  border-top-color:currentColor;
+  animation:spin .7s linear infinite;display:inline-block;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===================== PAGE: HOME ===================== */
+#page-home{padding-top:64px}
+.hero{
+  min-height:calc(100vh - 64px);
+  display:grid;place-items:center;
+  position:relative;overflow:hidden;
+  padding:80px 40px;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 70% 50%, rgba(232,255,71,.06) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(255,71,71,.04) 0%, transparent 60%);
+}
+.hero-grid-lines{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size:80px 80px;
+  opacity:.3;
+}
+.hero-content{
+  position:relative;text-align:center;max-width:800px;
+}
+.hero-tag{
+  display:inline-block;
+  padding:6px 16px;border:1px solid var(--accent);
+  border-radius:2px;
+  font-family:var(--font-mono);font-size:11px;
+  letter-spacing:2px;color:var(--accent);
+  text-transform:uppercase;margin-bottom:32px;
+}
+.hero-title{
+  font-family:var(--font-display);
+  font-size:clamp(64px,12vw,140px);
+  line-height:.9;letter-spacing:2px;
+  margin-bottom:24px;
+}
+.hero-title span{color:var(--accent)}
+.hero-sub{
+  font-size:16px;color:var(--muted);
+  max-width:480px;margin:0 auto 48px;line-height:1.7;
+}
+.hero-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.hero-stats{
+  display:flex;gap:48px;justify-content:center;
+  margin-top:80px;padding-top:48px;
+  border-top:1px solid var(--border);
+}
+.stat-item{text-align:center}
+.stat-num{
+  font-family:var(--font-display);font-size:48px;
+  color:var(--accent);display:block;
+}
+.stat-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+
+.tiers-section{padding:100px 40px;max-width:1200px;margin:0 auto}
+.section-label{
+  font-family:var(--font-mono);font-size:11px;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--accent);margin-bottom:16px;
+}
+.section-title{
+  font-family:var(--font-display);font-size:clamp(40px,5vw,64px);
+  line-height:1;margin-bottom:48px;
+}
+.tiers-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.tier-card{
+  padding:36px;border:1px solid var(--border);
+  border-radius:var(--radius);background:var(--surface);
+  position:relative;overflow:hidden;transition:all .3s;
+}
+.tier-card:hover{transform:translateY(-4px)}
+.tier-card.featured{border-color:var(--accent)}
+.tier-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+}
+.tier-card.basic::before{background:#6fdd6f}
+.tier-card.advanced::before{background:#6f8fff}
+.tier-card.premium::before{background:#ffb347}
+.tier-name{
+  font-family:var(--font-display);font-size:36px;
+  letter-spacing:1px;margin-bottom:8px;
+}
+.tier-desc{font-size:13px;color:var(--muted);margin-bottom:24px;line-height:1.6}
+.tier-features{list-style:none;margin-bottom:32px}
+.tier-features li{
+  display:flex;align-items:center;gap:10px;
+  font-size:13px;padding:8px 0;
+  border-bottom:1px solid var(--border);color:var(--muted);
+}
+.tier-features li::before{content:'→';color:var(--accent);font-family:var(--font-mono)}
+.tier-price{
+  font-family:var(--font-display);font-size:40px;
+  color:var(--accent);
+}
+.tier-price span{font-size:16px;color:var(--muted);font-family:var(--font-body)}
+
+/* ===================== PAGE: AUTH ===================== */
+#page-auth{
+  padding-top:64px;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(ellipse 40% 60% at 80% 50%, rgba(232,255,71,.04) 0%, transparent 70%);
+}
+.auth-box{
+  width:90%;max-width:420px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:40px;
+}
+.auth-logo{
+  font-family:var(--font-display);
+  font-size:32px;letter-spacing:2px;
+  color:var(--accent);text-align:center;margin-bottom:32px;
+}
+.auth-tabs{
+  display:flex;border:1px solid var(--border);
+  border-radius:var(--radius);padding:4px;
+  margin-bottom:32px;gap:4px;
+}
+.auth-tab{
+  flex:1;padding:10px;border-radius:4px;
+  font-size:13px;font-weight:600;letter-spacing:.5px;
+  text-transform:uppercase;background:transparent;
+  color:var(--muted);transition:all .2s;
+}
+.auth-tab.active{background:var(--accent);color:#000}
+.auth-form{display:none}
+.auth-form.active{display:block}
+.auth-footer{
+  text-align:center;margin-top:24px;
+  font-size:13px;color:var(--muted);
+}
+.auth-footer a{color:var(--accent)}
+
+/* ===================== PAGE: GALLERY ===================== */
+#page-gallery{padding-top:64px}
+.gallery-header{
+  padding:40px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:gap;
+}
+.gallery-title{font-family:var(--font-display);font-size:48px;letter-spacing:2px}
+.gallery-filters{
+  display:flex;gap:8px;padding:24px 40px;
+  border-bottom:1px solid var(--border);flex-wrap:wrap;
+}
+.filter-btn{
+  padding:8px 20px;border-radius:2px;
+  font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+  font-family:var(--font-mono);
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--muted);cursor:pointer;transition:all .2s;
+}
+.filter-btn.active,.filter-btn:hover{
+  background:var(--accent);color:#000;border-color:var(--accent);
+}
+.gallery-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:1px;background:var(--border);
+  margin:0;
+}
+.content-card{
+  background:var(--bg);
+  position:relative;overflow:hidden;
+  cursor:pointer;
+  aspect-ratio:4/3;
+  transition:all .3s;
+}
+.content-card:hover .content-card-overlay{opacity:1}
+.content-card:hover .content-card-img{transform:scale(1.04)}
+.content-card-img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .4s ease;
+  background:var(--surface2);
+  display:flex;align-items:center;justify-content:center;
+}
+.content-card-placeholder{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:48px;background:var(--surface);
+}
+.content-card-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,.9) 0%, rgba(0,0,0,.2) 50%, transparent 100%);
+  opacity:0;transition:opacity .3s;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:24px;
+}
+.content-card-title{
+  font-family:var(--font-display);font-size:22px;
+  letter-spacing:1px;margin-bottom:8px;
+}
+.content-card-meta{
+  display:flex;align-items:center;justify-content:space-between;
+}
+.content-tier-dot{
+  width:8px;height:8px;border-radius:50%;margin-right:6px;display:inline-block;
+}
+.dot-basic{background:#6fdd6f}
+.dot-advanced{background:#6f8fff}
+.dot-premium{background:#ffb347}
+.content-levels{
+  font-family:var(--font-mono);font-size:11px;color:var(--muted);
+}
+.content-lock-icon{
+  position:absolute;top:16px;right:16px;
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(0,0,0,.7);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;
+}
+
+/* ===================== PAGE: VIEWER ===================== */
+#page-viewer{padding-top:64px}
+.viewer-layout{display:grid;grid-template-columns:1fr 360px;min-height:calc(100vh - 64px)}
+.viewer-main{padding:40px;border-right:1px solid var(--border)}
+.viewer-sidebar{padding:32px;overflow-y:auto}
+.viewer-breadcrumb{
+  font-family:var(--font-mono);font-size:12px;
+  color:var(--muted);margin-bottom:24px;
+  display:flex;align-items:center;gap:8px;
+}
+.viewer-breadcrumb a{color:var(--accent)}
+.viewer-title{
+  font-family:var(--font-display);font-size:52px;
+  letter-spacing:2px;line-height:1;margin-bottom:16px;
+}
+.viewer-meta{
+  display:flex;align-items:center;gap:16px;
+  margin-bottom:32px;
+}
+.viewer-content-area{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  min-height:360px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  margin-bottom:32px;
+}
+.content-placeholder{text-align:center;padding:60px}
+.content-placeholder .lock-icon{font-size:64px;margin-bottom:16px;opacity:.3}
+.content-placeholder p{color:var(--muted);font-size:14px}
+.level-tabs{
+  display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px;
+}
+.level-tab{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 18px;border-radius:var(--radius);
+  border:1px solid var(--border);background:var(--surface);
+  cursor:pointer;transition:all .2s;
+  font-size:13px;font-weight:500;
+}
+.level-tab.active{border-color:var(--accent);color:var(--accent)}
+.level-tab.unlocked{border-color:#2a4a2a}
+.level-tab .lock{font-size:12px;color:var(--muted)}
+
+.sidebar-title{
+  font-family:var(--font-display);font-size:24px;
+  letter-spacing:1px;margin-bottom:24px;
+}
+.level-panel{
+  border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;margin-bottom:16px;
+}
+.level-panel-header{
+  padding:16px 20px;background:var(--surface);
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+}
+.level-panel-name{font-weight:600;font-size:14px}
+.level-panel-price{
+  font-family:var(--font-display);font-size:20px;color:var(--accent);
+}
+.level-panel-body{padding:16px 20px}
+.level-panel-desc{font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.6}
+.level-panel-expiry{
+  font-family:var(--font-mono);font-size:11px;
+  color:var(--muted);display:flex;align-items:center;gap:6px;
+  margin-bottom:16px;
+}
+.level-panel-expiry .dot{
+  width:6px;height:6px;border-radius:50%;background:var(--accent2);
+}
+.access-timer{
+  padding:12px;background:var(--surface2);border-radius:var(--radius);
+  font-family:var(--font-mono);font-size:12px;
+  color:var(--accent);margin-bottom:12px;text-align:center;
+}
+
+/* ===================== PAGE: DASHBOARD ===================== */
+#page-dashboard{padding-top:64px}
+.dash-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 64px)}
+.dash-sidebar{
+  border-right:1px solid var(--border);
+  padding:32px 0;
+}
+.dash-nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 24px;font-size:13px;font-weight:500;
+  color:var(--muted);cursor:pointer;transition:all .2s;
+  border-left:2px solid transparent;
+}
+.dash-nav-item:hover{color:var(--text);background:var(--surface)}
+.dash-nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(232,255,71,.04)}
+.dash-nav-icon{font-size:16px;width:20px;text-align:center}
+.dash-content{padding:40px;overflow-y:auto}
+.dash-section{display:none}
+.dash-section.active{display:block}
+.dash-page-title{
+  font-family:var(--font-display);font-size:42px;
+  letter-spacing:2px;margin-bottom:32px;
+}
+.stats-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:16px;margin-bottom:40px;
+}
+.stat-card{
+  padding:24px;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);
+}
+.stat-card-label{
+  font-family:var(--font-mono);font-size:11px;
+  letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:12px;
+}
+.stat-card-value{
+  font-family:var(--font-display);font-size:36px;
+  color:var(--accent);
+}
+.stat-card-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.access-table{width:100%;border-collapse:collapse}
+.access-table th{
+  text-align:left;padding:12px 16px;
+  font-family:var(--font-mono);font-size:11px;
+  letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);border-bottom:1px solid var(--border);
+}
+.access-table td{
+  padding:14px 16px;font-size:13px;
+  border-bottom:1px solid var(--border);
+}
+.access-table tr:hover td{background:var(--surface)}
+.countdown{
+  font-family:var(--font-mono);font-size:12px;color:var(--accent);
+}
+
+/* ===================== PAGE: ADMIN ===================== */
+#page-admin{padding-top:64px}
+.admin-header{
+  padding:24px 40px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:16px;
+}
+.admin-badge{
+  padding:4px 12px;background:rgba(255,71,71,.15);
+  border:1px solid rgba(255,71,71,.3);
+  border-radius:2px;font-family:var(--font-mono);
+  font-size:11px;letter-spacing:2px;color:var(--accent2);text-transform:uppercase;
+}
+.admin-layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 120px)}
+.admin-nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 24px;font-size:13px;
+  color:var(--muted);cursor:pointer;transition:all .2s;
+  border-left:2px solid transparent;
+}
+.admin-nav-item:hover{color:var(--text);background:var(--surface)}
+.admin-nav-item.active{color:var(--accent2);border-left-color:var(--accent2);background:rgba(255,71,71,.04)}
+.admin-content{padding:40px;overflow-y:auto}
+.admin-section{display:none}
+.admin-section.active{display:block}
+.admin-section-title{
+  font-family:var(--font-display);font-size:36px;
+  letter-spacing:2px;margin-bottom:32px;
+}
+.upload-zone{
+  border:2px dashed var(--border);border-radius:var(--radius);
+  padding:60px;text-align:center;
+  transition:border-color .2s;cursor:pointer;
+}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--accent)}
+.upload-zone-icon{font-size:48px;margin-bottom:16px;opacity:.4}
+.upload-zone p{color:var(--muted);font-size:14px;margin-bottom:4px}
+.upload-zone small{color:var(--muted2);font-size:12px}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{
+  text-align:left;padding:12px 16px;
+  font-family:var(--font-mono);font-size:11px;
+  letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);border-bottom:2px solid var(--border);
+  background:var(--surface);
+}
+.data-table td{
+  padding:14px 16px;font-size:13px;
+  border-bottom:1px solid var(--border);
+}
+.data-table tr:hover td{background:rgba(255,255,255,.02)}
+.data-table-actions{display:flex;gap:8px}
+.inline-form{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:28px;margin-bottom:24px;
+}
+
+/* ===================== PAYMENT MODAL ===================== */
+.payment-methods{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+.payment-method{
+  display:flex;align-items:center;gap:16px;
+  padding:16px 20px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  cursor:pointer;transition:border-color .2s;
+}
+.payment-method:hover,.payment-method.selected{border-color:var(--accent)}
+.payment-method-icon{font-size:24px;width:40px;text-align:center}
+.payment-method-info{flex:1}
+.payment-method-name{font-weight:600;font-size:14px;margin-bottom:2px}
+.payment-method-desc{font-size:12px;color:var(--muted)}
+.payment-summary{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 20px;margin-bottom:20px;
+}
+.payment-summary-row{
+  display:flex;justify-content:space-between;
+  font-size:13px;padding:4px 0;
+}
+.payment-summary-row.total{
+  font-weight:600;font-size:15px;
+  border-top:1px solid var(--border);margin-top:8px;padding-top:12px;
+}
+.payment-summary-row.total .price{color:var(--accent);font-family:var(--font-display);font-size:20px}
+
+/* ===================== UTILITY ===================== */
+.text-muted{color:var(--muted)}
+.text-accent{color:var(--accent)}
+.text-mono{font-family:var(--font-mono)}
+.flex{display:flex}.flex-col{flex-direction:column}
+.items-center{align-items:center}.justify-between{justify-content:space-between}
+.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}
+.mb-8{margin-bottom:8px}.mb-16{margin-bottom:16px}.mb-24{margin-bottom:24px}.mb-32{margin-bottom:32px}
+.mt-auto{margin-top:auto}
+.w-full{width:100%}
+.hidden{display:none!important}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.scrollable{overflow-x:auto}
+
+/* Responsive */
+@media(max-width:900px){
+  .viewer-layout,.dash-layout,.admin-layout{grid-template-columns:1fr}
+  .dash-sidebar,.admin-layout>nav{display:none}
+  .hero-stats{flex-wrap:wrap;gap:24px}
+  nav{padding:0 20px}
+  .hero{padding:60px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== NAV ===================== -->
+<nav>
+  <div class="nav-logo">VAULT<span>X</span></div>
+  <div class="nav-links" id="nav-links">
+    <a href="#" onclick="showPage('home')" class="active-link" id="nav-home">Home</a>
+    <a href="#" onclick="showPage('gallery')" id="nav-gallery">Gallery</a>
+    <a href="#" onclick="showPage('dashboard')" id="nav-dashboard" class="hidden">Dashboard</a>
+    <a href="#" onclick="showPage('admin')" id="nav-admin" class="hidden">Admin</a>
+  </div>
+  <div class="nav-auth" id="nav-auth">
+  <button class="btn btn-primary btn-sm" onclick="showPage('gallery')">
+    Browse Content
+  </button>
+  </div>
+</nav>
+
+<!-- ===================== PAGE: HOME ===================== -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid-lines"></div>
+    <div class="hero-content">
+      <div class="hero-tag">Progressive Content Unlocking Platform</div>
+      <h1 class="hero-title">UNLOCK<br>THE <span>VAULT</span></h1>
+      <p class="hero-sub">A premium multi-tier content platform. Pay per level, access is time-limited, content unlocks progressively.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg" onclick="showPage('gallery')">
+          Browse Gallery
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num">3</span>
+          <div class="stat-label">Access Tiers</div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">4</span>
+          <div class="stat-label">Levels per Item</div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">24H</span>
+          <div class="stat-label">Max Access</div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">2</span>
+          <div class="stat-label">Payment Methods</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tiers-section">
+    <div class="section-label">Access Tiers</div>
+    <h2 class="section-title">CHOOSE YOUR LEVEL</h2>
+    <div class="tiers-grid">
+      <div class="tier-card basic">
+        <div class="tier-name">BASIC</div>
+        <p class="tier-desc">Entry-level access with progressive unlocks. Perfect for exploring the platform.</p>
+        <ul class="tier-features">
+          <li>Up to 4 content levels</li>
+          <li>Max 12-hour access window</li>
+          <li>Standard quality media</li>
+          <li>Stripe payment supported</li>
+        </ul>
+        <div class="tier-price">from $4.99 <span>/ level</span></div>
+      </div>
+      <div class="tier-card advanced featured">
+        <div class="tier-name">ADVANCED</div>
+        <p class="tier-desc">Expanded access with higher-tier content and longer unlock windows.</p>
+        <ul class="tier-features">
+          <li>Up to 4 premium levels</li>
+          <li>Extended access duration</li>
+          <li>High quality media</li>
+          <li>Stripe + Binance Pay</li>
+        </ul>
+        <div class="tier-price">from $14.99 <span>/ level</span></div>
+      </div>
+      <div class="tier-card premium">
+        <div class="tier-name">PREMIUM</div>
+        <p class="tier-desc">Full luxury access. Videos, walkthroughs, and the highest-end content available.</p>
+        <ul class="tier-features">
+          <li>All content types including video</li>
+          <li>Up to 24-hour access window</li>
+          <li>4K quality media</li>
+          <li>Stripe + Binance Pay</li>
+        </ul>
+        <div class="tier-price">from $29.99 <span>/ level</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== PAGE: GALLERY ===================== -->
+<div class="page" id="page-gallery">
+  <div class="gallery-header">
+    <div>
+      <h1 class="gallery-title">GALLERY</h1>
+      <p class="text-muted" style="font-size:13px;margin-top:4px">Browse all available content</p>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <input class="form-input" style="width:220px" placeholder="Search..." oninput="filterGallery(this.value)" id="gallery-search"/>
+    </div>
+  </div>
+  <div class="gallery-filters" id="gallery-filters">
+    <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('basic',this)">Basic</button>
+    <button class="filter-btn" onclick="setFilter('advanced',this)">Advanced</button>
+    <button class="filter-btn" onclick="setFilter('premium',this)">Premium</button>
+  </div>
+  <div class="gallery-grid" id="gallery-grid"></div>
+</div>
+
+<!-- ===================== PAGE: VIEWER ===================== -->
+<div class="page" id="page-viewer">
+  <div class="viewer-layout">
+    <div class="viewer-main">
+      <div class="viewer-breadcrumb">
+        <a href="#" onclick="showPage('gallery')">Gallery</a>
+        <span>›</span>
+        <span id="viewer-breadcrumb-title">Content</span>
+      </div>
+      <h1 class="viewer-title" id="viewer-title">—</h1>
+      <div class="viewer-meta" id="viewer-meta"></div>
+
+      <div class="level-tabs" id="viewer-level-tabs"></div>
+
+      <div class="viewer-content-area" id="viewer-content-area">
+        <div class="content-placeholder">
+          <div class="lock-icon">🔒</div>
+          <p>Select a level to view content</p>
+        </div>
+      </div>
+
+      <div id="viewer-level-detail"></div>
+    </div>
+
+    <div class="viewer-sidebar">
+      <div class="sidebar-title">View Premium Photos</div>
+      <div id="sidebar-levels"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PAGE: ADMIN ===================== -->
+<div class="page" id="page-admin">
+  <div class="admin-header">
+    <div class="nav-logo" style="font-size:22px">VAULTX</div>
+    <div class="admin-badge">Admin Panel</div>
+  </div>
+  <div class="admin-layout">
+    <nav style="border-right:1px solid var(--border);padding:24px 0">
+      <div class="admin-nav-item active" onclick="showAdminSection('upload')" id="anav-upload">📤 Upload Content</div>
+      <div class="admin-nav-item" onclick="showAdminSection('content')" id="anav-content">🗂 Manage Content</div>
+      <div class="admin-nav-item" onclick="showAdminSection('users')" id="anav-users">👥 Users</div>
+      <div class="admin-nav-item" onclick="showAdminSection('revenue')" id="anav-revenue">💰 Revenue</div>
+      <div class="admin-nav-item" onclick="showAdminSection('settings')" id="anav-settings">⚙️ Settings</div>
+    </nav>
+    <div class="admin-content">
+
+      <!-- Upload Content -->
+      <div class="admin-section active" id="admin-upload">
+        <h2 class="admin-section-title">UPLOAD CONTENT</h2>
+        <div class="inline-form">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Title</label>
+              <input type="text" class="form-input" id="upload-title" placeholder="e.g. Ferrari F40"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tier</label>
+              <select class="form-input" id="upload-tier">
+                <option value="basic">Basic</option>
+                <option value="advanced">Advanced</option>
+                <option value="premium">Premium</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <input type="text" class="form-input" id="upload-desc" placeholder="Short description"/>
+          </div>
+
+          <div class="divider-text">Content Levels (define each level separately)</div>
+
+          <div id="levels-container"></div>
+          <button class="btn btn-dark btn-sm mb-24" onclick="addLevelField()">+ Add Level</button>
+
+          <div class="form-group">
+            <label class="form-label">Media Files (Placeholder — connect to S3/R2)</label>
+            <div class="upload-zone" onclick="toast('Media upload connects to S3/R2 in production','info')">
+              <div class="upload-zone-icon">☁️</div>
+              <p>Click or drag files here</p>
+              <small>JPEG, PNG, MP4 — Max 500MB per file</small>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" onclick="handleAdminUpload()">Publish Content</button>
+        </div>
+      </div>
+
+      <!-- Manage Content -->
+      <div class="admin-section" id="admin-content">
+        <h2 class="admin-section-title">MANAGE CONTENT</h2>
+        <div class="scrollable">
+          <table class="data-table" id="admin-content-table">
+            <thead>
+              <tr><th>ID</th><th>Title</th><th>Tier</th><th>Levels</th><th>Created</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="admin-content-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Users -->
+      <div class="admin-section" id="admin-users">
+        <h2 class="admin-section-title">USERS</h2>
+        <div class="scrollable">
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Revenue -->
+      <div class="admin-section" id="admin-revenue">
+        <h2 class="admin-section-title">REVENUE</h2>
+        <div class="stats-grid" id="admin-revenue-stats"></div>
+        <div class="scrollable" style="margin-top:24px">
+          <table class="data-table">
+            <thead>
+              <tr><th>Date</th><th>User</th><th>Content</th><th>Level</th><th>Amount</th><th>Method</th><th>Status</th></tr>
+            </thead>
+            <tbody id="admin-revenue-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="admin-section" id="admin-settings">
+        <h2 class="admin-section-title">SETTINGS</h2>
+        <div class="inline-form" style="max-width:520px">
+          <div class="form-group">
+            <label class="form-label">Stripe Webhook Secret</label>
+            <input type="text" class="form-input" placeholder="whsec_..."/>
+            <div class="form-hint">Paste from your Stripe Dashboard → Webhooks</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Binance Merchant ID</label>
+            <input type="text" class="form-input" placeholder="BINANCE_MERCHANT_ID"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Binance API Secret</label>
+            <input type="password" class="form-input" placeholder="••••••••"/>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Basic Max Hours</label>
+              <input type="number" class="form-input" value="12"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Premium Max Hours</label>
+              <input type="number" class="form-input" value="24"/>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="toast('Settings saved (demo)','success')">Save Settings</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PAYMENT MODAL ===================== -->
+<div class="modal-overlay" id="payment-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">UNLOCK LEVEL</div>
+      <div class="modal-close" onclick="closeModal('payment-modal')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="payment-summary" id="payment-summary"></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:16px;font-family:var(--font-mono)">SELECT PAYMENT METHOD</p>
+      <div class="payment-methods">
+        <div class="payment-method selected" onclick="selectPaymentMethod('stripe',this)">
+          <div class="payment-method-icon">💳</div>
+          <div class="payment-method-info">
+            <div class="payment-method-name">Stripe — Card Payment</div>
+            <div class="payment-method-desc">Visa, Mastercard, Amex. Redirect to Stripe Checkout.</div>
+          </div>
+          <span style="color:var(--accent);font-size:18px">✓</span>
+        </div>
+        <div class="payment-method" onclick="selectPaymentMethod('binance',this)">
+          <div class="payment-method-icon">₿</div>
+          <div class="payment-method-info">
+            <div class="payment-method-name">Binance Pay — Crypto</div>
+            <div class="payment-method-desc">Pay with crypto via Binance. External redirect.</div>
+          </div>
+          <span style="color:var(--muted);font-size:18px">○</span>
+        </div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:20px;font-size:12px;color:var(--muted);line-height:1.6">
+        ⚠️ You will be redirected to a secure external payment page. No card data is processed by this platform.
+      </div>
+      <button class="btn btn-primary btn-full btn-lg" id="pay-btn" onclick="processPurchase()">
+        Proceed to Payment
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TOAST CONTAINER ===================== -->
+<div id="toast-container"></div>
+
+<!-- ===================== JAVASCRIPT ===================== -->
+<script>
+/* ===================== STATE ===================== */
+const API = 'http://localhost:3000'; // NestJS backend URL
+
+let state = {
+  user: null,
+  currentPage: 'home',
+  currentContent: null,
+  currentLevel: null,
+  selectedPaymentMethod: 'stripe',
+  galleryFilter: 'all',
+  levelFields: 0,
+  // Demo data (in production these come from the API)
+  content: [
+    {id:1, title:'Ferrari F40', tier:'basic', emoji:'🏎️', desc:'Iconic 1987 Italian supercar.',
+      levels:[
+        {id:1,num:1,name:'Tire View',desc:'Close-up of the F40 wheels and tires.',price:4.99,maxHours:12},
+        {id:2,num:2,name:'Front View',desc:'Full front fascia of the F40.',price:6.99,maxHours:12},
+        {id:3,num:3,name:'Full Exterior',desc:'Complete exterior walkthrough.',price:9.99,maxHours:12},
+        {id:4,num:4,name:'Interior',desc:'Cockpit and interior details.',price:12.99,maxHours:12},
+      ]
+    },
+    {id:2, title:'Lamborghini Countach', tier:'advanced', emoji:'🦅', desc:'The legendary wedge supercar.',
+      levels:[
+        {id:5,num:1,name:'Wheel Detail',desc:'Iconic Countach alloy wheels.',price:14.99,maxHours:18},
+        {id:6,num:2,name:'Profile Shot',desc:'Classic side profile view.',price:19.99,maxHours:18},
+        {id:7,num:3,name:'Full Body',desc:'Complete exterior in detail.',price:24.99,maxHours:18},
+        {id:8,num:4,name:'Cockpit Access',desc:'The raw interior experience.',price:29.99,maxHours:18},
+      ]
+    },
+    {id:3, title:'Bugatti Chiron', tier:'premium', emoji:'👑', desc:'The pinnacle of hypercars.',
+      levels:[
+        {id:9,num:1,name:'Quad Exhaust',desc:'The signature Bugatti exhaust.',price:29.99,maxHours:24},
+        {id:10,num:2,name:'Front & EB Logo',desc:'Iconic front grille and EB badge.',price:39.99,maxHours:24},
+        {id:11,num:3,name:'4K Walkaround',desc:'Full 4K exterior walkthrough.',price:49.99,maxHours:24},
+        {id:12,num:4,name:'Video Cockpit Tour',desc:'Full video of the interior.',price:59.99,maxHours:24},
+      ]
+    },
+    {id:4, title:'Porsche 911 GT3', tier:'basic', emoji:'🏁', desc:'Track-bred sports car.',
+      levels:[
+        {id:13,num:1,name:'Rear Wing',desc:'The GT3 swan-neck wing.',price:4.99,maxHours:12},
+        {id:14,num:2,name:'Front Splitter',desc:'Aerodynamics up front.',price:6.99,maxHours:12},
+        {id:15,num:3,name:'Exterior',desc:'Full exterior detail.',price:9.99,maxHours:12},
+        {id:16,num:4,name:'Roll Cage Interior',desc:'The stripped-out cockpit.',price:12.99,maxHours:12},
+      ]
+    },
+    {id:5, title:'McLaren F1', tier:'premium', emoji:'🚀', desc:'The greatest car ever made.',
+      levels:[
+        {id:17,num:1,name:'Central Seat',desc:'The iconic central driving position.',price:29.99,maxHours:24},
+        {id:18,num:2,name:'Gold Engine Bay',desc:'BMW S70/2 with gold insulation.',price:39.99,maxHours:24},
+        {id:19,num:3,name:'Full Exterior 4K',desc:'Every angle of the F1.',price:49.99,maxHours:24},
+        {id:20,num:4,name:'Full Video Tour',desc:'Complete video documentary.',price:59.99,maxHours:24},
+      ]
+    },
+    {id:6, title:'Ford GT40', tier:'advanced', emoji:'🏆', desc:'Le Mans legend.',
+      levels:[
+        {id:21,num:1,name:'Side Vent',desc:'Classic side exhaust detail.',price:14.99,maxHours:18},
+        {id:22,num:2,name:'Gulf Livery',desc:'Iconic Gulf Oil paint scheme.',price:19.99,maxHours:18},
+        {id:23,num:3,name:'Exterior Full',desc:'Complete exterior.',price:24.99,maxHours:18},
+        {id:24,num:4,name:'Cockpit',desc:'The spartan racer interior.',price:29.99,maxHours:18},
+      ]
+    },
+  ],
+  userAccess: [], // [{contentId, levelId, expiresAt, purchaseId}]
+  purchases: [],
+};
+
+/* ===================== PAGE ROUTING ===================== */
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active-link'));
+  const navEl=document.getElementById('nav-'+page);
+  if(navEl) navEl.classList.add('active-link');
+  state.currentPage=page;
+  if(page==='gallery') renderGallery();
+  if(page==='dashboard') renderDashboard();
+  if(page==='admin') renderAdmin();
+}
+
+
+/* ===================== GALLERY ===================== */
+function renderGallery(){
+  const grid=document.getElementById('gallery-grid');
+  const search=document.getElementById('gallery-search').value.toLowerCase();
+  const filtered=state.content.filter(c=>{
+    const matchTier=state.galleryFilter==='all'||c.tier===state.galleryFilter;
+    const matchSearch=!search||c.title.toLowerCase().includes(search)||c.desc.toLowerCase().includes(search);
+    return matchTier&&matchSearch;
+  });
+  grid.innerHTML=filtered.map(c=>`
+    <div class="content-card" onclick="openViewer(${c.id})">
+      <div class="content-card-placeholder" style="background:var(--surface)">
+        <span style="font-size:72px;opacity:.6">${c.emoji}</span>
+      </div>
+      <div class="content-lock-icon">🔒</div>
+      <div class="content-card-overlay">
+        <div class="content-card-title">${c.title}</div>
+        <div class="content-card-meta">
+          <div style="display:flex;align-items:center">
+            <span class="content-tier-dot dot-${c.tier}"></span>
+            <span class="badge badge-${c.tier}" style="font-size:10px">${c.tier}</span>
+          </div>
+          <span class="content-levels">${c.levels.length} levels</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setFilter(tier,btn){
+  state.galleryFilter=tier;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGallery();
+}
+
+function filterGallery(){renderGallery()}
+
+/* ===================== VIEWER ===================== */
+function openViewer(contentId){
+  const c=state.content.find(x=>x.id===contentId);
+  if(!c)return;
+  state.currentContent=c;
+  state.currentLevel=null;
+
+  document.getElementById('viewer-breadcrumb-title').textContent=c.title;
+  document.getElementById('viewer-title').textContent=c.title;
+  document.getElementById('viewer-meta').innerHTML=`
+    <span class="badge badge-${c.tier}">${c.tier}</span>
+    <span class="text-muted text-mono" style="font-size:12px">${c.levels.length} LEVELS</span>
+    <span class="text-muted" style="font-size:13px">${c.desc}</span>
+  `;
+
+  renderLevelTabs(c);
+  renderSidebarLevels(c);
+  showPage('viewer');
+}
+
+function hasAccess(contentId, levelId){
+  const access=state.userAccess.find(a=>a.contentId===contentId&&a.levelId===levelId);
+  if(!access) return false;
+  return new Date(access.expiresAt)>new Date();
+}
+
+function getAccessRecord(contentId, levelId){
+  return state.userAccess.find(a=>a.contentId===contentId&&a.levelId===levelId);
+}
+
+function renderLevelTabs(c){
+  const tabs=document.getElementById('viewer-level-tabs');
+  tabs.innerHTML=c.levels.map(l=>{
+    const unlocked=hasAccess(c.id,l.id);
+    return `<div class="level-tab ${unlocked?'unlocked':''}" onclick="selectLevel(${l.id})">
+      <span>${unlocked?'🔓':'🔒'}</span>
+      <span>Level ${l.num}</span>
+    </div>`;
+  }).join('');
+}
+
+function selectLevel(levelId){
+  if(!state.currentContent) return;
+  const c=state.currentContent;
+  const level=c.levels.find(l=>l.id===levelId);
+  if(!level) return;
+  state.currentLevel=level;
+
+  document.querySelectorAll('.level-tab').forEach((t,i)=>{
+    t.classList.toggle('active',c.levels[i].id===levelId);
+  });
+
+  const area=document.getElementById('viewer-content-area');
+  if(hasAccess(c.id, levelId)){
+    const access=getAccessRecord(c.id, levelId);
+    const remaining=new Date(access.expiresAt)-new Date();
+    const hrs=Math.floor(remaining/3600000);
+    const mins=Math.floor((remaining%3600000)/60000);
+    area.innerHTML=`
+      <div style="text-align:center;padding:40px">
+        <div style="font-size:96px;margin-bottom:20px">${c.emoji}</div>
+        <div class="badge badge-unlocked" style="margin-bottom:16px">UNLOCKED</div>
+        <div style="font-family:var(--font-display);font-size:28px;margin-bottom:8px">${level.name}</div>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:20px">${level.desc}</p>
+        <div class="access-timer">⏱ Access expires in: ${hrs}h ${mins}m</div>
+        <p style="font-size:12px;color:var(--muted2)">(In production, media loads from signed S3/R2 URL)</p>
+      </div>`;
+  } else {
+    area.innerHTML=`
+      <div class="content-placeholder">
+        <div class="lock-icon">🔒</div>
+        <div style="font-family:var(--font-display);font-size:28px;margin-bottom:8px">${level.name}</div>
+        <p>${level.desc}</p>
+        <p style="margin-top:8px;color:var(--muted2)">Purchase this level to unlock access</p>
+        <button class="btn btn-primary" style="margin-top:20px" onclick="openPaymentModal(${c.id},${level.id})">
+          Unlock for $${level.price}
+        </button>
+      </div>`;
+  }
+}
+
+function renderSidebarLevels(c){
+  const sidebar=document.getElementById('sidebar-levels');
+  sidebar.innerHTML=c.levels.map(l=>{
+    const unlocked=hasAccess(c.id,l.id);
+    const access=getAccessRecord(c.id,l.id);
+    return `
+    <div class="level-panel">
+      <div class="level-panel-header">
+        <div>
+          <div class="level-panel-name">Level ${l.num} — ${l.name}</div>
+          <div class="level-panel-expiry">
+            <span class="dot" style="background:${unlocked?'#6fdd6f':'var(--accent2)'}"></span>
+            ${unlocked?'Access Active':'Locked'}
+          </div>
+        </div>
+        <div class="level-panel-price">$${l.price}</div>
+      </div>
+      <div class="level-panel-body">
+        <div class="level-panel-desc">${l.desc}</div>
+        ${unlocked
+          ?`<div class="access-timer">⏱ Expires: ${formatExpiry(access.expiresAt)}</div>
+             <button class="btn btn-outline btn-sm btn-full" onclick="selectLevel(${l.id})">View Content</button>`
+          :`<div style="font-size:12px;color:var(--muted);margin-bottom:12px">Max ${l.maxHours}h access after payment</div>
+             <button class="btn btn-primary btn-sm btn-full" onclick="openPaymentModal(${c.id},${l.id})">Unlock — $${l.price}</button>`
+        }
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ===================== PAYMENT MODAL ===================== */
+function openPaymentModal(contentId, levelId){
+
+  const c=state.content.find(x=>x.id===contentId);
+  const level=c.levels.find(l=>l.id===levelId);
+
+  state.currentContent=c;
+  state.currentLevel=level;
+  state.selectedPaymentMethod='stripe';
+
+  document.getElementById('payment-summary').innerHTML=`
+    <div class="payment-summary-row">
+      <span>Content</span>
+      <span>${c.title}</span>
+    </div>
+
+    <div class="payment-summary-row">
+      <span>Level ${level.num}</span>
+      <span>${level.name}</span>
+    </div>
+
+    <div class="payment-summary-row">
+      <span>Viewing Access</span>
+      <span>${level.maxHours} Hours</span>
+    </div>
+
+    <div class="payment-summary-row total">
+      <span>Total</span>
+      <span class="price">$${level.price}</span>
+    </div>
+  `;
+
+  document.getElementById('payment-modal').classList.add('open');
+}
+
+function selectPaymentMethod(method, el){
+  state.selectedPaymentMethod=method;
+  document.querySelectorAll('.payment-method').forEach(m=>{
+    m.classList.remove('selected');
+    m.querySelector('span:last-child').textContent='○';
+    m.querySelector('span:last-child').style.color='var(--muted)';
+  });
+  el.classList.add('selected');
+  el.querySelector('span:last-child').textContent='✓';
+  el.querySelector('span:last-child').style.color='var(--accent)';
+}
+
+async function processPurchase(){
+  const btn=document.getElementById('pay-btn');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span> Redirecting...';
+
+  // In production:
+  // POST /payment/stripe/create-session  OR  POST /payment/binance/create
+  // Then redirect to the returned URL
+  await sleep(1500);
+
+  // Simulate webhook confirmation (demo only)
+  const expiresAt=new Date(Date.now()+state.currentLevel.maxHours*3600000).toISOString();
+  state.userAccess.push({
+    contentId:state.currentContent.id,
+    levelId:state.currentLevel.id,
+    expiresAt,
+    purchaseId:'pay_'+Date.now()
+  });
+  state.purchases.unshift({
+    date:new Date().toLocaleDateString(),
+    contentTitle:state.currentContent.title,
+    levelName:state.currentLevel.name,
+    amount:state.currentLevel.price,
+    method:state.selectedPaymentMethod==='stripe'?'Stripe':'Binance',
+    status:'confirmed'
+  });
+
+  closeModal('payment-modal');
+  btn.disabled=false;
+  btn.innerHTML='Proceed to Payment';
+  toast(`Level ${state.currentLevel.num} unlocked! Access active for ${state.currentLevel.maxHours}h.`,'success');
+  renderSidebarLevels(state.currentContent);
+  renderLevelTabs(state.currentContent);
+  selectLevel(state.currentLevel.id);
+}
+
+/* ===================== DASHBOARD ===================== */
+function renderDashboard(){
+  if(!state.user){showPage('auth');return;}
+  const active=state.userAccess.filter(a=>new Date(a.expiresAt)>new Date());
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-card-label">Active Unlocks</div><div class="stat-card-value">${active.length}</div></div>
+    <div class="stat-card"><div class="stat-card-label">Total Purchases</div><div class="stat-card-value">${state.purchases.length}</div></div>
+    <div class="stat-card"><div class="stat-card-label">Total Spent</div><div class="stat-card-value">$${state.purchases.reduce((s,p)=>s+p.amount,0).toFixed(2)}</div></div>
+  `;
+  document.getElementById('profile-name').value=state.user.name;
+  document.getElementById('profile-email').value=state.user.email;
+  renderAccessTable();
+  renderPurchasesTable();
+}
+
+function showDashSection(section){
+  document.querySelectorAll('.dash-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.dash-nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('dash-'+section).classList.add('active');
+  document.getElementById('dnav-'+section).classList.add('active');
+}
+
+function renderAccessTable(){
+  const tbody=document.getElementById('access-table-body');
+  tbody.innerHTML=state.userAccess.map(a=>{
+    const c=state.content.find(x=>x.id===a.contentId);
+    const level=c?c.levels.find(l=>l.id===a.levelId):null;
+    const active=new Date(a.expiresAt)>new Date();
+    return `<tr>
+      <td>${c?c.title:'—'}</td>
+      <td><span class="badge badge-${c?c.tier:'basic'}">${c?c.tier:'—'}</span></td>
+      <td>Level ${level?level.num:'?'} — ${level?level.name:'—'}</td>
+      <td><span class="badge ${active?'badge-unlocked':'badge-locked'}">${active?'Active':'Expired'}</span></td>
+      <td class="countdown">${active?formatExpiry(a.expiresAt):'Expired'}</td>
+      <td>${active?`<button class="btn btn-dark btn-sm" onclick="openViewer(${a.contentId})">View</button>`:'<button class="btn btn-primary btn-sm" onclick="openPaymentModal('+a.contentId+','+a.levelId+')">Re-unlock</button>'}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:40px">No access records yet</td></tr>';
+}
+
+function renderPurchasesTable(){
+  const tbody=document.getElementById('purchases-table-body');
+  tbody.innerHTML=state.purchases.map(p=>`
+    <tr>
+      <td class="text-mono" style="font-size:12px">${p.date}</td>
+      <td>${p.contentTitle}</td>
+      <td>${p.levelName}</td>
+      <td class="text-accent text-mono">$${p.amount}</td>
+      <td>${p.method}</td>
+      <td><span class="badge badge-unlocked">${p.status}</span></td>
+    </tr>
+  `).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:40px">No purchases yet</td></tr>';
+}
+
+/* ===================== ADMIN ===================== */
+function renderAdmin(){
+  if(!state.user||state.user.role!=='admin'){toast('Admin access only','error');showPage('home');return;}
+  renderAdminContent();
+  renderAdminUsers();
+  renderAdminRevenue();
+  addLevelField(); // add first level field
+}
+
+function showAdminSection(section){
+  document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.admin-nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('admin-'+section).classList.add('active');
+  document.getElementById('anav-'+section).classList.add('active');
+}
+
+function addLevelField(){
+  state.levelFields++;
+  const n=state.levelFields;
+  const container=document.getElementById('levels-container');
+  const div=document.createElement('div');
+  div.style.cssText='background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:12px';
+  div.innerHTML=`
+    <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);letter-spacing:1px;margin-bottom:12px">LEVEL ${n}</div>
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Level Name</label>
+        <input class="form-input" placeholder="e.g. Tire View" id="level-name-${n}"/></div>
+      <div class="form-group"><label class="form-label">Price (USD)</label>
+        <input type="number" class="form-input" placeholder="9.99" id="level-price-${n}"/></div>
+    </div>
+    <div class="form-group"><label class="form-label">Description</label>
+      <input class="form-input" placeholder="What does this level reveal?" id="level-desc-${n}"/></div>
+    <div class="form-group"><label class="form-label">Media URL (S3/R2)</label>
+      <input class="form-input" placeholder="https://your-bucket.s3.amazonaws.com/..." id="level-url-${n}"/></div>
+  `;
+  container.appendChild(div);
+}
+
+function handleAdminUpload(){
+  const title=document.getElementById('upload-title').value;
+  const tier=document.getElementById('upload-tier').value;
+  const desc=document.getElementById('upload-desc').value;
+  if(!title||!desc){toast('Fill in title and description','error');return;}
+  // In production: POST /content with levels[]
+  const newContent={
+    id:Date.now(),title,tier,desc,emoji:'📦',
+    levels:Array.from({length:state.levelFields},(_, i)=>{
+      const n=i+1;
+      return {
+        id:Date.now()+n,num:n,
+        name:document.getElementById('level-name-'+n)?.value||'Level '+n,
+        desc:document.getElementById('level-desc-'+n)?.value||'',
+        price:parseFloat(document.getElementById('level-price-'+n)?.value)||9.99,
+        maxHours:tier==='basic'?12:tier==='advanced'?18:24,
+      };
+    })
+  };
+  state.content.push(newContent);
+  toast(`"${title}" published successfully!`,'success');
+  document.getElementById('upload-title').value='';
+  document.getElementById('upload-desc').value='';
+  document.getElementById('levels-container').innerHTML='';
+  state.levelFields=0;
+  addLevelField();
+  renderAdminContent();
+}
+
+function renderAdminContent(){
+  const tbody=document.getElementById('admin-content-tbody');
+  tbody.innerHTML=state.content.map(c=>`
+    <tr>
+      <td class="text-mono" style="font-size:12px">#${c.id}</td>
+      <td><strong>${c.title}</strong></td>
+      <td><span class="badge badge-${c.tier}">${c.tier}</span></td>
+      <td>${c.levels.length}</td>
+      <td class="text-mono" style="font-size:12px">${new Date().toLocaleDateString()}</td>
+      <td><div class="data-table-actions">
+        <button class="btn btn-dark btn-sm" onclick="toast('Edit (connect to API)','info')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="adminDelete(${c.id})">Delete</button>
+      </div></td>
+    </tr>
+  `).join('');
+}
+
+function adminDelete(id){
+  state.content=state.content.filter(c=>c.id!==id);
+  renderAdminContent();
+  toast('Content deleted','info');
+}
+
+function renderAdminUsers(){
+  const demoUsers=[
+    {id:1,name:'Admin',email:'admin@vaultx.com',role:'admin',joined:'2025-01-01'},
+    {id:2,name:'Demo User',email:'user@example.com',role:'user',joined:'2025-01-05'},
+  ];
+  document.getElementById('admin-users-tbody').innerHTML=demoUsers.map(u=>`
+    <tr>
+      <td class="text-mono" style="font-size:12px">#${u.id}</td>
+      <td>${u.name}</td>
+      <td>${u.email}</td>
+      <td><span class="badge ${u.role==='admin'?'badge-premium':'badge-basic'}">${u.role}</span></td>
+      <td class="text-mono" style="font-size:12px">${u.joined}</td>
+      <td><div class="data-table-actions">
+        <button class="btn btn-danger btn-sm" onclick="toast('User disabled (demo)','info')">Disable</button>
+      </div></td>
+    </tr>
+  `).join('');
+}
+
+function renderAdminRevenue(){
+  const totalRev=state.purchases.reduce((s,p)=>s+p.amount,0);
+  document.getElementById('admin-revenue-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-card-label">Total Revenue</div><div class="stat-card-value">$${totalRev.toFixed(2)}</div></div>
+    <div class="stat-card"><div class="stat-card-label">Transactions</div><div class="stat-card-value">${state.purchases.length}</div></div>
+    <div class="stat-card"><div class="stat-card-label">Active Users</div><div class="stat-card-value">1</div></div>
+  `;
+  document.getElementById('admin-revenue-tbody').innerHTML=state.purchases.map(p=>`
+    <tr>
+      <td class="text-mono" style="font-size:12px">${p.date}</td>
+      <td>${state.user?.name||'User'}</td>
+      <td>${p.contentTitle}</td>
+      <td>${p.levelName}</td>
+      <td class="text-accent text-mono">$${p.amount}</td>
+      <td>${p.method}</td>
+      <td><span class="badge badge-unlocked">${p.status}</span></td>
+    </tr>
+  `).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:40px">No transactions yet</td></tr>';
+}
+
+/* ===================== UTILITIES ===================== */
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+function formatExpiry(iso){
+  const d=new Date(iso);
+  return d.toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'});
+}
+function toast(msg,type='info'){
+  const el=document.createElement('div');
+  el.className=`toast toast-${type}`;el.textContent=msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')});
+});
+</script>
+</body>
+</html>
